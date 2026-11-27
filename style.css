@@ -1,0 +1,1122 @@
+/* ==========================================================================
+   ARCHITECTURAL CABINET VISUALIZER - PURE HTML & CSS STATE ENGINE (ZERO JS)
+   ========================================================================== */
+
+:root {
+  /* Premium Soft Minimalist Library Theme */
+  --bg-main: #f5f4ef;
+  --bg-sidebar: rgba(255, 255, 255, 0.92);
+  --bg-card: #ffffff;
+  --bg-field: #fdfdfc;
+  --border-color: #e8e4df;
+  --border-hover: #b8916d;
+  --border-focus: #b8916d;
+  
+  --accent-gradient: linear-gradient(135deg, #b8916d 0%, #8e6a4b 100%);
+  --accent-glow: 0 8px 24px rgba(184, 145, 109, 0.25);
+  
+  --text-primary: #1f1d1a;
+  --text-secondary: #5e5954;
+  --text-dim: #99938b;
+  
+  --frame-bg: linear-gradient(135deg, #96764d, #634b2e);
+  --frame-border: #b08d5f;
+  --shelf-edge: #7a5d37;
+  
+  --led-glow-color: rgba(255, 214, 153, 0.85);
+  --led-glow-spread: 0 10px 25px rgba(255, 180, 80, 0.5);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Hide all state input controls cleanly inside container */
+.configurator-container > input[type="radio"],
+.configurator-container > input[type="checkbox"],
+.door-wrapper > input[type="checkbox"] {
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  width: 0 !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.configurator-container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+
+/* ==========================================================================
+   SIDEBAR & CONTROLS STYLING
+   ========================================================================== */
+
+.config-sidebar {
+  width: 380px;
+  min-width: 380px;
+  background: var(--bg-sidebar);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  z-index: 20;
+  box-shadow: 10px 0 40px rgba(0, 0, 0, 0.05);
+}
+
+.brand-header {
+  padding: 32px 32px 24px;
+  border-bottom: 1px solid var(--border-color);
+  background: linear-gradient(180deg, rgba(184, 145, 109, 0.08) 0%, transparent 100%);
+}
+
+.brand-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #b8916d;
+  text-transform: uppercase;
+}
+
+.brand-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 600;
+  margin-top: 6px;
+  color: var(--text-primary);
+}
+
+.brand-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.config-form {
+  padding: 24px 32px 40px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 1;
+}
+
+.config-form::-webkit-scrollbar {
+  width: 6px;
+}
+
+.config-form::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+.form-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-section:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 8px 24px rgba(184, 145, 109, 0.08);
+  transform: translateY(-2px);
+}
+
+.section-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #b8916d;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg-field);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(184, 145, 109, 0.15);
+  background: var(--bg-card);
+}
+
+.field-input::placeholder {
+  color: var(--text-dim);
+}
+
+/* Number Selector Pills (1 - 6) */
+.number-picker {
+  display: flex;
+  gap: 6px;
+  background: var(--bg-field);
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.pick-btn {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pick-btn:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--text-primary);
+}
+
+/* Selector Grids for Materials & Finishes */
+.style-selector {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.rot-dial-grid {
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+
+.style-opt {
+  padding: 10px 8px;
+  background: var(--bg-field);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.style-opt:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+/* Checkbox Toggle Button */
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkmark {
+  width: 18px;
+  height: 18px;
+  background: var(--bg-field);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.checkmark::after {
+  content: '';
+  position: absolute;
+  display: none;
+  left: 6px; top: 2px;
+  width: 4px; height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.checkbox-text {
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.btn-architect {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  text-align: center;
+  display: inline-block;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.btn-architect:hover {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--accent-glow);
+  transform: translateY(-2px);
+}
+
+.global-door-btn .text-close { display: none; }
+.global-door-btn .text-open { display: inline; }
+
+.rotate-spin-btn .spin-stop { display: none; }
+.rotate-spin-btn .spin-start { display: inline; }
+
+/* ==========================================================================
+   PURE CSS `:checked` STATE RULES (SELECTION HIGHLIGHTS)
+   ========================================================================== */
+
+/* Active Racks Picker */
+#racks-1:checked ~ .config-sidebar .btn-r1,
+#racks-2:checked ~ .config-sidebar .btn-r2,
+#racks-3:checked ~ .config-sidebar .btn-r3,
+#racks-4:checked ~ .config-sidebar .btn-r4,
+#racks-5:checked ~ .config-sidebar .btn-r5,
+#racks-6:checked ~ .config-sidebar .btn-r6 {
+  background: #b8916d;
+  color: #ffffff;
+}
+
+/* Active Shelves Picker */
+#shelves-1:checked ~ .config-sidebar .btn-s1,
+#shelves-2:checked ~ .config-sidebar .btn-s2,
+#shelves-3:checked ~ .config-sidebar .btn-s3,
+#shelves-4:checked ~ .config-sidebar .btn-s4,
+#shelves-5:checked ~ .config-sidebar .btn-s5,
+#shelves-6:checked ~ .config-sidebar .btn-s6 {
+  background: #b8916d;
+  color: #ffffff;
+}
+
+/* Active Door Style */
+#door-glass:checked ~ .config-sidebar .opt-glass,
+#door-smoked:checked ~ .config-sidebar .opt-smoked,
+#door-wood:checked ~ .config-sidebar .opt-wood,
+#door-obsidian:checked ~ .config-sidebar .opt-obsidian,
+#door-louvered:checked ~ .config-sidebar .opt-louvered,
+#door-mesh:checked ~ .config-sidebar .opt-mesh,
+#door-none:checked ~ .config-sidebar .opt-none {
+  border-color: #b8916d;
+  color: #ffffff;
+  background: #b8916d;
+}
+
+/* Active Door Opening Style */
+#door-style-open-close:checked ~ .config-sidebar .opt-style-open,
+#door-style-sliding:checked ~ .config-sidebar .opt-style-sliding,
+#door-style-lift-up:checked ~ .config-sidebar .opt-style-lift {
+  border-color: #b8916d;
+  color: #ffffff;
+  background: #b8916d;
+}
+
+/* Active Cabinet Finish */
+#finish-walnut:checked ~ .config-sidebar .opt-fwalnut,
+#finish-oak:checked ~ .config-sidebar .opt-foak,
+#finish-black:checked ~ .config-sidebar .opt-fblack,
+#finish-white:checked ~ .config-sidebar .opt-fwhite {
+  border-color: #b8916d;
+  color: #ffffff;
+  background: #b8916d;
+}
+
+/* Active LED Tone */
+#led-warm:checked ~ .config-sidebar .opt-lwarm,
+#led-neutral:checked ~ .config-sidebar .opt-lneutral,
+#led-gold:checked ~ .config-sidebar .opt-lgold {
+  border-color: #b8916d;
+  color: #ffffff;
+  background: #b8916d;
+}
+
+/* Active 360 Angle Selection */
+#rot-0:checked ~ .config-sidebar .opt-a0,
+#rot-30:checked ~ .config-sidebar .opt-a30,
+#rot-60:checked ~ .config-sidebar .opt-a60,
+#rot-90:checked ~ .config-sidebar .opt-a90,
+#rot-120:checked ~ .config-sidebar .opt-a120,
+#rot-150:checked ~ .config-sidebar .opt-a150,
+#rot-180:checked ~ .config-sidebar .opt-a180,
+#rot-210:checked ~ .config-sidebar .opt-a210,
+#rot-240:checked ~ .config-sidebar .opt-a240,
+#rot-270:checked ~ .config-sidebar .opt-a270,
+#rot-300:checked ~ .config-sidebar .opt-a300,
+#rot-330:checked ~ .config-sidebar .opt-a330,
+#rot-360:checked ~ .config-sidebar .opt-a360 {
+  border-color: #b8916d;
+  color: #ffffff;
+  background: #b8916d;
+}
+
+/* LED Checkbox checked */
+#led-toggle:checked ~ .config-sidebar .checkmark {
+  background: #b8916d;
+  border-color: #b8916d;
+}
+
+#led-toggle:checked ~ .config-sidebar .checkmark::after {
+  display: block;
+}
+
+#global-doors-toggle:checked ~ .config-sidebar .global-door-btn .text-open { display: none; }
+#global-doors-toggle:checked ~ .config-sidebar .global-door-btn .text-close { display: inline; }
+
+#rotate-360:checked ~ .config-sidebar .spin-start { display: none; }
+#rotate-360:checked ~ .config-sidebar .spin-stop { display: inline; }
+#rotate-360:checked ~ .config-sidebar .rotate-spin-btn { background: #b8916d; color: white; border-color: #b8916d; }
+
+/* ==========================================================================
+   VISUALIZER VIEWPORT STYLING
+   ========================================================================== */
+
+.visualizer-viewport {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #fbf9f4 0%, #ded7c8 90%);
+  overflow: hidden;
+  padding: 40px;
+}
+
+.studio-lighting {
+  position: absolute;
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(224, 212, 192, 0.3) 45%, transparent 75%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+.viewport-header {
+  position: absolute;
+  top: 24px; left: 32px;
+  z-index: 30;
+}
+
+.spec-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #29231d;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  padding: 8px 18px;
+  border-radius: 30px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 15px rgba(41, 35, 29, 0.08);
+}
+
+.spec-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.viewport-footer {
+  position: absolute;
+  bottom: 18px;
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+  z-index: 30;
+}
+
+/* ==========================================================================
+   3D CABINET CONSTRUCTION & ROTATION ENGINE
+   ========================================================================== */
+
+.scene-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+  width: 100%;
+  height: 100%;
+  max-width: 950px;
+  max-height: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cabinet-3d {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg) rotateX(2deg);
+  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes spin360Full {
+  0% { transform: rotateY(0deg) rotateX(2deg); }
+  100% { transform: rotateY(360deg) rotateX(2deg); }
+}
+
+/* 360 Continuous Turntable Spin Rule */
+#rotate-360:checked ~ .visualizer-viewport .cabinet-3d {
+  animation: spin360Full 10s linear infinite !important;
+}
+
+/* 360 Rotation Angle Steps */
+#rot-0:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(0deg) rotateX(2deg); }
+#rot-30:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(30deg) rotateX(2deg); }
+#rot-60:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(60deg) rotateX(2deg); }
+#rot-90:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(90deg) rotateX(2deg); }
+#rot-120:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(120deg) rotateX(2deg); }
+#rot-150:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(150deg) rotateX(2deg); }
+#rot-180:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(180deg) rotateX(2deg); }
+#rot-210:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(210deg) rotateX(2deg); }
+#rot-240:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(240deg) rotateX(2deg); }
+#rot-270:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(270deg) rotateX(2deg); }
+#rot-300:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(300deg) rotateX(2deg); }
+#rot-330:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(330deg) rotateX(2deg); }
+#rot-360:checked ~ .visualizer-viewport .cabinet-3d { transform: rotateY(360deg) rotateX(2deg); }
+
+/* Box Geometry Panels (Master Outer Frame) */
+.cabinet-back {
+  position: absolute;
+  inset: 0;
+  background: var(--frame-bg);
+  border: 1px solid var(--frame-border);
+  transform: translateZ(-51px);
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+}
+
+.cabinet-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 151px;
+  background: var(--frame-bg);
+  transform-origin: top center;
+  transform: translateZ(100px) rotateX(-90deg);
+  border: 1px solid var(--frame-border);
+  box-shadow: inset 0 -10px 20px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+.cabinet-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 151px;
+  background: var(--frame-bg);
+  transform-origin: bottom center;
+  transform: translateZ(100px) rotateX(90deg);
+  border: 1px solid var(--frame-border);
+  box-shadow: inset 0 10px 20px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+.cabinet-side-left {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 151px;
+  background: var(--frame-bg);
+  border: 1px solid var(--frame-border);
+  transform-origin: left center;
+  transform: translateZ(100px) rotateY(90deg);
+  box-shadow: inset -10px 0 20px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+.cabinet-side-right {
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  width: 151px;
+  background: var(--frame-bg);
+  border: 1px solid var(--frame-border);
+  transform-origin: right center;
+  transform: translateZ(100px) rotateY(-90deg);
+  box-shadow: inset 10px 0 20px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+/* Cabinet Finish Variations */
+#finish-walnut:checked ~ .visualizer-viewport {
+  --frame-bg: linear-gradient(135deg, #442817, #24140b);
+  --frame-border: #5e3720;
+  --shelf-edge: #6e4026;
+}
+
+#finish-oak:checked ~ .visualizer-viewport {
+  --frame-bg: linear-gradient(135deg, #bfa075, #8a6c42);
+  --frame-border: #d4b58a;
+  --shelf-edge: #9e7f52;
+}
+
+#finish-black:checked ~ .visualizer-viewport {
+  --frame-bg: linear-gradient(135deg, #2b2927, #171615);
+  --frame-border: #423f3c;
+  --shelf-edge: #33302e;
+}
+
+#finish-white:checked ~ .visualizer-viewport {
+  --frame-bg: linear-gradient(135deg, #fdfbf7, #e3decb);
+  --frame-border: #ffffff;
+  --shelf-edge: #c7c0ac;
+}
+
+/* Dynamic Flex Grid */
+.cabinet-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 0px;
+  padding: 0px;
+  transform-style: preserve-3d;
+  transform: translateZ(100px);
+  border: 12px solid var(--frame-bg);
+  border-radius: 2px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+.rack-column {
+  display: none;
+  flex: 1 1 0px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0px;
+  position: relative;
+  transform-style: preserve-3d;
+  border-right: 8px solid var(--frame-bg);
+  pointer-events: none;
+}
+
+.rack-column:last-child {
+  border-right: none;
+}
+
+/* Racks Visibility Rules */
+#racks-1:checked ~ .visualizer-viewport .col-1 { display: flex; }
+
+#racks-2:checked ~ .visualizer-viewport .col-1,
+#racks-2:checked ~ .visualizer-viewport .col-2 { display: flex; }
+
+#racks-3:checked ~ .visualizer-viewport .col-1,
+#racks-3:checked ~ .visualizer-viewport .col-2,
+#racks-3:checked ~ .visualizer-viewport .col-3 { display: flex; }
+
+#racks-4:checked ~ .visualizer-viewport .col-1,
+#racks-4:checked ~ .visualizer-viewport .col-2,
+#racks-4:checked ~ .visualizer-viewport .col-3,
+#racks-4:checked ~ .visualizer-viewport .col-4 { display: flex; }
+
+#racks-5:checked ~ .visualizer-viewport .col-1,
+#racks-5:checked ~ .visualizer-viewport .col-2,
+#racks-5:checked ~ .visualizer-viewport .col-3,
+#racks-5:checked ~ .visualizer-viewport .col-4,
+#racks-5:checked ~ .visualizer-viewport .col-5 { display: flex; }
+
+#racks-6:checked ~ .visualizer-viewport .col-1,
+#racks-6:checked ~ .visualizer-viewport .col-2,
+#racks-6:checked ~ .visualizer-viewport .col-3,
+#racks-6:checked ~ .visualizer-viewport .col-4,
+#racks-6:checked ~ .visualizer-viewport .col-5,
+#racks-6:checked ~ .visualizer-viewport .col-6 { display: flex; }
+
+/* Shelves Visibility Rules */
+.shelf-box {
+  display: none;
+  flex: 1 1 0px;
+  min-height: 0;
+  position: relative;
+  background: transparent;
+  border-bottom: 8px solid var(--frame-bg);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  transform-style: preserve-3d;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#shelves-1:checked ~ .visualizer-viewport .sh-1 { display: flex; }
+
+#shelves-2:checked ~ .visualizer-viewport .sh-1,
+#shelves-2:checked ~ .visualizer-viewport .sh-2 { display: flex; }
+
+#shelves-3:checked ~ .visualizer-viewport .sh-1,
+#shelves-3:checked ~ .visualizer-viewport .sh-2,
+#shelves-3:checked ~ .visualizer-viewport .sh-3 { display: flex; }
+
+#shelves-4:checked ~ .visualizer-viewport .sh-1,
+#shelves-4:checked ~ .visualizer-viewport .sh-2,
+#shelves-4:checked ~ .visualizer-viewport .sh-3,
+#shelves-4:checked ~ .visualizer-viewport .sh-4 { display: flex; }
+
+#shelves-5:checked ~ .visualizer-viewport .sh-1,
+#shelves-5:checked ~ .visualizer-viewport .sh-2,
+#shelves-5:checked ~ .visualizer-viewport .sh-3,
+#shelves-5:checked ~ .visualizer-viewport .sh-4,
+#shelves-5:checked ~ .visualizer-viewport .sh-5 { display: flex; }
+
+#shelves-6:checked ~ .visualizer-viewport .sh-1,
+#shelves-6:checked ~ .visualizer-viewport .sh-2,
+#shelves-6:checked ~ .visualizer-viewport .sh-3,
+#shelves-6:checked ~ .visualizer-viewport .sh-4,
+#shelves-6:checked ~ .visualizer-viewport .sh-5,
+#shelves-6:checked ~ .visualizer-viewport .sh-6 { display: flex; }
+
+/* LED Lighting Rules */
+.shelf-led {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--led-glow-color);
+  box-shadow: var(--led-glow-spread);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+#led-toggle:checked ~ .visualizer-viewport .shelf-led {
+  opacity: 1;
+}
+
+#led-warm:checked ~ .visualizer-viewport {
+  --led-glow-color: rgba(255, 214, 153, 0.85);
+  --led-glow-spread: 0 10px 25px rgba(255, 180, 80, 0.5);
+}
+
+#led-neutral:checked ~ .visualizer-viewport {
+  --led-glow-color: rgba(230, 240, 255, 0.85);
+  --led-glow-spread: 0 10px 25px rgba(160, 200, 255, 0.5);
+}
+
+#led-gold:checked ~ .visualizer-viewport {
+  --led-glow-color: rgba(255, 200, 80, 0.9);
+  --led-glow-spread: 0 12px 28px rgba(245, 158, 11, 0.6);
+}
+
+/* ==========================================================================
+   3D DOOR PANELS & SWINGING ANIMATIONS (PURE HTML/CSS)
+   ========================================================================== */
+
+.door-wrapper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(-5px);
+  z-index: 50;
+}
+
+.door-panel {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 50%;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.34, 1.25, 0.64, 1), box-shadow 0.3s ease;
+  box-shadow: 0 6px 20px rgba(41, 35, 29, 0.25);
+  pointer-events: auto;
+}
+
+.door-panel:hover {
+  filter: brightness(1.1);
+}
+
+.door-panel.left-door {
+  left: 0;
+  transform-origin: var(--door-l-origin, left center);
+  border-right: 1px solid rgba(0,0,0,0.2);
+}
+
+.door-panel.right-door {
+  right: 0;
+  transform-origin: var(--door-r-origin, right center);
+  border-left: 1px solid rgba(0,0,0,0.2);
+}
+
+/* Door Opening Styles Variables */
+#door-style-sliding:checked ~ .visualizer-viewport {
+  --door-l-transform: translateX(98%) translateZ(-4px);
+  --door-r-transform: translateX(-98%) translateZ(4px);
+  --door-l-origin: center center;
+  --door-r-origin: center center;
+}
+#door-style-lift-up:checked ~ .visualizer-viewport {
+  --door-l-transform: rotateX(100deg);
+  --door-r-transform: rotateX(100deg);
+  --door-l-origin: top center;
+  --door-r-origin: top center;
+}
+
+/* Individual Door Checkbox `:checked` 3D Swing States */
+#door-col1-left:checked ~ .visualizer-viewport .door-col1-l,
+#door-col2-left:checked ~ .visualizer-viewport .door-col2-l,
+#door-col3-left:checked ~ .visualizer-viewport .door-col3-l,
+#door-col4-left:checked ~ .visualizer-viewport .door-col4-l,
+#door-col5-left:checked ~ .visualizer-viewport .door-col5-l,
+#door-col6-left:checked ~ .visualizer-viewport .door-col6-l {
+  transform: var(--door-l-transform, rotateY(125deg));
+  box-shadow: 12px 12px 25px rgba(41, 35, 29, 0.35);
+}
+
+#door-col1-right:checked ~ .visualizer-viewport .door-col1-r,
+#door-col2-right:checked ~ .visualizer-viewport .door-col2-r,
+#door-col3-right:checked ~ .visualizer-viewport .door-col3-r,
+#door-col4-right:checked ~ .visualizer-viewport .door-col4-r,
+#door-col5-right:checked ~ .visualizer-viewport .door-col5-r,
+#door-col6-right:checked ~ .visualizer-viewport .door-col6-r {
+  transform: var(--door-r-transform, rotateY(-125deg));
+  box-shadow: -12px 12px 25px rgba(41, 35, 29, 0.35);
+}
+
+/* Global Open All Doors Toggle */
+#global-doors-toggle:checked ~ .visualizer-viewport .door-panel.left-door {
+  transform: var(--door-l-transform, rotateY(125deg));
+  box-shadow: 12px 12px 25px rgba(41, 35, 29, 0.35);
+}
+
+#global-doors-toggle:checked ~ .visualizer-viewport .door-panel.right-door {
+  transform: var(--door-r-transform, rotateY(-125deg));
+  box-shadow: -12px 12px 25px rgba(41, 35, 29, 0.35);
+}
+
+/* Default Door Hardware Handle (Swing) */
+.door-handle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 6px; height: 65px;
+  background: linear-gradient(to right, #eab308 0%, #b8916d 40%, #fef08a 80%, #b8916d 100%);
+  border-radius: 3px;
+  box-shadow: 2px 5px 10px rgba(0,0,0,0.7), inset -1px 0 2px rgba(255,255,255,0.4);
+  border: 1px solid rgba(0,0,0,0.3);
+  transition: all 0.3s ease;
+}
+
+/* Swing (Default) Positions */
+.left-door .door-handle { right: 8px; }
+.right-door .door-handle { left: 8px; }
+
+/* Sliding Door Handles (Outer Edges, longer and thinner) */
+#door-style-sliding:checked ~ .visualizer-viewport .left-door .door-handle {
+  right: auto; left: 8px;
+  width: 4px; height: 90px;
+}
+#door-style-sliding:checked ~ .visualizer-viewport .right-door .door-handle {
+  left: auto; right: 8px;
+  width: 4px; height: 90px;
+}
+
+/* Lift-Up Door Handles (Horizontal at the bottom) */
+#door-style-lift-up:checked ~ .visualizer-viewport .door-handle {
+  top: auto;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 65px; height: 6px;
+  background: linear-gradient(to bottom, #eab308 0%, #b8916d 40%, #fef08a 80%, #b8916d 100%);
+}
+#door-style-lift-up:checked ~ .visualizer-viewport .left-door .door-handle {
+  right: auto; left: 50%;
+}
+#door-style-lift-up:checked ~ .visualizer-viewport .right-door .door-handle {
+  left: 50%;
+}
+
+/* Door Material Variations */
+#door-glass:checked ~ .visualizer-viewport .door-panel {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px);
+  border: 2px solid rgba(255,255,255,0.4);
+  box-shadow: inset 0 0 20px rgba(255,255,255,0.2);
+}
+
+#door-smoked:checked ~ .visualizer-viewport .door-panel {
+  background: rgba(20, 15, 10, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+}
+
+#door-wood:checked ~ .visualizer-viewport .door-panel {
+  background: var(--frame-bg);
+  border: 1px solid var(--frame-border);
+  box-shadow: inset 0 2px 10px rgba(255,255,255,0.1), inset 0 -5px 15px rgba(0,0,0,0.6);
+}
+
+#door-obsidian:checked ~ .visualizer-viewport .door-panel {
+  background: linear-gradient(135deg, #3d3b38 0%, #171615 100%);
+  border: 1px solid #54504c;
+  box-shadow: inset 0 2px 5px rgba(255,255,255,0.15), inset 0 -10px 20px rgba(0,0,0,0.8);
+}
+
+#door-louvered:checked ~ .visualizer-viewport .door-panel {
+  background: repeating-linear-gradient(0deg, #442817 0px, #442817 6px, #24140b 7px, #24140b 10px);
+  border: 2px solid var(--frame-border);
+  box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+}
+
+#door-mesh:checked ~ .visualizer-viewport .door-panel {
+  background-color: rgba(41, 35, 29, 0.7);
+  background-image: radial-gradient(rgba(180, 83, 9, 0.8) 1px, transparent 1px);
+  background-size: 5px 5px;
+  border: 2px solid var(--frame-border);
+}
+
+#door-none:checked ~ .visualizer-viewport .door-panel {
+  display: none !important;
+}
+
+/* =========================================
+   LIBRARY BOOKS (Pure CSS Book Stacks)
+   ========================================= */
+.shelf-box::before {
+  content: '';
+  position: absolute;
+  bottom: 0px;
+  left: 10%;
+  width: 16px;
+  height: 65%;
+  background: linear-gradient(90deg, #3d1b10 10%, #612d1b 30%, #3d1b10 90%);
+  border-radius: 3px 3px 0 0;
+  border-left: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 
+    18px 0 0 -2px #1f2e1a,
+    34px 0 0 4px #5c1818,
+    48px 0 0 -5px #121e29,
+    60px 0 0 -1px #332317;
+  filter: drop-shadow(4px 4px 6px rgba(0,0,0,0.6));
+  z-index: 1;
+  display: block;
+}
+
+.shelf-box::after {
+  content: '';
+  position: absolute;
+  bottom: 0px;
+  right: 12%;
+  width: 17px;
+  height: 55%;
+  background: linear-gradient(90deg, #7a4d23 10%, #a36b35 30%, #7a4d23 90%);
+  border-radius: 3px 3px 0 0;
+  border-left: 1px solid rgba(255,255,255,0.15);
+  box-shadow: 
+    -19px 0 0 6px #283322,
+    -40px 0 0 -3px #331e12,
+    -58px 0 0 2px #162633;
+  filter: drop-shadow(-4px 4px 6px rgba(0,0,0,0.6));
+  z-index: 1;
+  display: block;
+}
+
+/* Add variation to the shelves */
+.shelf-box:nth-child(2n)::before {
+  left: 25%;
+  height: 50%;
+  background: linear-gradient(90deg, #5c1818 10%, #852a2a 30%, #5c1818 90%);
+  box-shadow: 17px 0 0 3px #121e29, 36px 0 0 -2px #3d1b10;
+}
+.shelf-box:nth-child(3n)::after {
+  display: none;
+}
+
+
+/* =========================================
+   3D INDIVIDUAL CUPBOARD WALLS
+   ========================================= */
+.col-wall {
+  position: absolute;
+  background: var(--frame-bg);
+  border: 1px solid var(--frame-border);
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+  pointer-events: none;
+}
+.col-back {
+  inset: 0;
+  transform: translateZ(-150px);
+  box-shadow: inset 0 0 60px rgba(0,0,0,0.8);
+}
+.col-left {
+  top: 0; bottom: 0; left: 0;
+  width: 150px;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  box-shadow: inset -5px 0 15px rgba(0,0,0,0.3);
+}
+.col-right {
+  top: 0; bottom: 0; right: 0;
+  width: 150px;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  box-shadow: inset 5px 0 15px rgba(0,0,0,0.3);
+}
+.col-top {
+  top: 0; left: 0; right: 0;
+  height: 150px;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  box-shadow: inset 0 -5px 15px rgba(0,0,0,0.4);
+}
+.col-bottom {
+  bottom: 0; left: 0; right: 0;
+  height: 150px;
+  transform-origin: bottom center;
+  transform: rotateX(90deg);
+  box-shadow: inset 0 5px 15px rgba(0,0,0,0.4);
+}
+
+.shelf-plank {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 150px;
+  background: var(--frame-bg);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  transform-origin: bottom center;
+  transform: rotateX(90deg);
+  pointer-events: none;
+  box-shadow: inset 0 -5px 15px rgba(0,0,0,0.4);
+}
+
+/* ==========================================================================
+   ADMIN PANEL STYLING
+   ========================================================================== */
+.admin-panel-container {
+  padding: 40px 60px;
+  background: var(--bg-main);
+}
+.admin-panel-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px -10px rgba(0,0,0,0.06);
+  border: 1px solid var(--border-color);
+  padding: 30px;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 14px;
+}
+.admin-table th {
+  padding: 16px 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 11px;
+  color: var(--text-dim);
+  border-bottom: 2px solid var(--border-color);
+}
+.admin-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0eee9;
+  vertical-align: middle;
+}
+.admin-table tbody tr {
+  transition: background-color 0.2s;
+}
+.admin-table tbody tr:hover {
+  background-color: #fdfcf9;
+}
+.admin-table .row-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+.admin-table .row-input:hover {
+  background: #f5f4ef;
+}
+.admin-table .row-input:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 3px rgba(184, 145, 109, 0.15);
+}
+.admin-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.admin-btn-update {
+  background: rgba(59, 130, 246, 0.08);
+  color: #3b82f6;
+}
+.admin-btn-update:hover { background: #3b82f6; color: white; box-shadow: 0 4px 10px rgba(59,130,246,0.2); }
+.admin-btn-alter {
+  background: rgba(245, 158, 11, 0.08);
+  color: #d97706;
+}
+.admin-btn-alter:hover { background: #f59e0b; color: white; box-shadow: 0 4px 10px rgba(245,158,11,0.2); }
+.admin-btn-delete {
+  background: rgba(239, 68, 68, 0.08);
+  color: #dc2626;
+}
+.admin-btn-delete:hover { background: #ef4444; color: white; box-shadow: 0 4px 10px rgba(239,68,68,0.2); }
+.admin-actions {
+  display: flex;
+  gap: 8px;
+}

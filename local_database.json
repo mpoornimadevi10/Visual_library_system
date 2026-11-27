@@ -1,0 +1,24 @@
+{
+  "hemur5924@gmail.com": {
+    "customerName": "hemaaaatesting",
+    "emailAddress": "hemur5924@gmail.com",
+    "mobileNumber": "1111111111",
+    "racksInput": "3",
+    "shelvesInput": "4",
+    "name": "hemzzz",
+    "phone2": "32242",
+    "id": "4",
+    "auth-password": "",
+    "second": "hesssad456782",
+    "updateCount": 3
+  },
+  "garaa4785@gmail.com": {
+    "customerName": "garaa",
+    "mobileNumber": "22222222",
+    "emailAddress": "garaa4785@gmail.com",
+    "racksInput": "3",
+    "shelvesInput": "4",
+    "auth-password": "Hema@6393",
+    "id": 5
+  }
+}

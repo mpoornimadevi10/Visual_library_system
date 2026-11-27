@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Temporary and backup files written by the server
+data/*.tmp
+*.corrupt-*.json
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Copy of the previous version
+backup-original-version/

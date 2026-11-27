@@ -1,0 +1,27 @@
+{
+  "name": "library-bookshelf-visualizer",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Configure a modular library bookshelf in 3D (pure HTML & CSS), save it to your account, and manage saved records, with a React thank-you pop-up.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/api.test.js"
+  },
+  "keywords": [
+    "bookshelf",
+    "configurator",
+    "css-3d",
+    "express",
+    "react"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
